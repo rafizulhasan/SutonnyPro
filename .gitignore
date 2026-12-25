@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Original proprietary source fonts (excluded from repo)
+SutonnyMJ-*.ttf
+
+# Local audit artifacts & temporary scripts
+audit/
+scripts/_dw_grid.ps1
+
+# Local agent context notes
+.ai_context.md
+.antigravity_handoff.md
+
+# OS junk
+.DS_Store
+Thumbs.db

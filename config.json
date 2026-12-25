@@ -1,0 +1,28 @@
+{
+  "project_name": "SutonnyPro",
+  "target_family_name": "SutonnyPro",
+  "version": "1.220",
+  "source_fonts": {
+    "Regular": "SutonnyMJ-Regular.ttf",
+    "Bold": "SutonnyMJ-Bold.ttf",
+    "Italic": "SutonnyMJ-Italic.ttf",
+    "BoldItalic": "SutonnyMJ-BoldItalic.ttf"
+  },
+  "external_references": {
+    "classic_ansi_json": "D:\\All Apps Project\\Sadhin\\crates\\sadhin-core\\layouts\\classic_ansi.json",
+    "sadhin_converter_rs": "D:\\All Apps Project\\Sadhin\\crates\\sadhin-core\\src\\engine\\converter.rs",
+    "windows_fonts_dir": "C:\\Windows\\Fonts",
+    "reference_fonts": [
+      "C:\\Windows\\Fonts\\SutonnyOMJ.ttf",
+      "C:\\Windows\\Fonts\\Nirmala.ttc",
+      "C:\\Windows\\Fonts\\Shonar.ttf",
+      "C:\\Windows\\Fonts\\Nikosh.ttf"
+    ]
+  },
+  "paths": {
+    "data_dir": "data",
+    "fea_dir": "fea",
+    "audit_dir": "audit",
+    "dist_dir": "dist"
+  }
+}

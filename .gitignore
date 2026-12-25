@@ -5,8 +5,9 @@ __pycache__/
 # Original proprietary source fonts (excluded from repo)
 SutonnyMJ-*.ttf
 
-# Local audit artifacts & temporary scripts
+# Local audit & release staging artifacts
 audit/
+release_artifacts/
 scripts/_dw_grid.ps1
 
 # Local agent context notes

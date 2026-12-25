@@ -1,0 +1,55 @@
+name: Publish Font Release ZIPs
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g., v1.300)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release tag
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Package dist/ fonts into Release ZIPs
+        shell: bash
+        run: |
+          python3 scripts/package_release.py --tag "${{ steps.meta.outputs.tag }}" --out-dir release_artifacts
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          NOTES_FILE="release_artifacts/RELEASE_NOTES.md"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release_artifacts/*.zip --clobber
+            gh release edit "${TAG}" --title "SutonnyPro ${TAG}" --notes-file "${NOTES_FILE}"
+          else
+            gh release create "${TAG}" release_artifacts/*.zip \
+              --title "SutonnyPro ${TAG}" \
+              --notes-file "${NOTES_FILE}" \
+              --latest
+          fi

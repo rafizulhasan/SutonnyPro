@@ -18,10 +18,13 @@
 
 ## ডাউনলোড ও ইনস্টল (Windows)
 
-1. `dist/` ফোল্ডার থেকে প্রয়োজনীয় ভ্যারিয়েন্ট ডাউনলোড করুন:
-   - **স্ট্যান্ডার্ড:** `SutonnyPro-{Regular,Bold,Italic,BoldItalic}.ttf`
-   - **নামপ্যাড বাংলা সংখ্যা (`BAN`):** `SutonnyProBAN-{Regular,Bold,Italic,BoldItalic}.ttf`
-2. অথবা পুরো রিপোজিটরি ডাউনলোড করে **MS Word বন্ধ রেখে** `install_sutonnypro.bat` ডাবল-ক্লিক করুন (১-ক্লিকে দুটি ভ্যারিয়েন্টের মোট ৮টি ফন্ট সিস্টেম-ওয়াইড ক্লিন ইনস্টল হয়ে যাবে)।
+👉 **সবচেয়ে সহজ উপায় (GitHub Releases):** রিপোজিটরির ডান পাশের **[Releases](https://github.com/rafizulhasan/SutonnyPro/releases/latest)** সেকশন থেকে সরাসরি ZIP ফাইল ডাউনলোড করুন:
+- **`SutonnyPro-v1.300-All-With-Installer.zip`** — আনজিপ করে **MS Word বন্ধ রেখে** `install_sutonnypro.bat` ডাবল-ক্লিক করলেই ২ ভ্যারিয়েন্টের সব ৮টি ফন্ট সিস্টেম-ওয়াইড ক্লিন ইনস্টল হয়ে যাবে।
+- **`SutonnyPro-v1.300-FontsOnly.zip`** — সরাসরি সব ৮টি `.ttf` ফন্ট ফাইল (ম্যানুয়াল / macOS / Linux / মোবাইলের জন্য)।
+
+অথবা `dist/` ফোল্ডার থেকে আলাদাভাবে ফন্ট ডাউনলোড করতে পারেন:
+- **স্ট্যান্ডার্ড:** `SutonnyPro-{Regular,Bold,Italic,BoldItalic}.ttf`
+- **নামপ্যাড বাংলা সংখ্যা (`BAN`):** `SutonnyProBAN-{Regular,Bold,Italic,BoldItalic}.ttf`
 
 ## প্রজেক্ট স্ট্রাকচার
 

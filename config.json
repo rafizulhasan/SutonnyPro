@@ -1,7 +1,8 @@
 {
   "project_name": "SutonnyPro",
   "target_family_name": "SutonnyPro",
-  "version": "1.220",
+  "ban_family_name": "SutonnyPro BAN",
+  "version": "1.300",
   "source_fonts": {
     "Regular": "SutonnyMJ-Regular.ttf",
     "Bold": "SutonnyMJ-Bold.ttf",

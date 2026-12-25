@@ -106,6 +106,20 @@ SPECIAL_SYMBOL_IMPORTS: list[tuple[str, int]] = [
     ("guillemotright", 0x00BB),# »
 ]
 
+# ASCII digits 0-9 -> Bengali digit glyph names (used by SutonnyPro BAN variant)
+ASCII_TO_BN_DIGITS: list[tuple[int, str]] = [
+    (0x0030, "bn_zero"),
+    (0x0031, "bn_one"),
+    (0x0032, "bn_two"),
+    (0x0033, "bn_three"),
+    (0x0034, "bn_four"),
+    (0x0035, "bn_five"),
+    (0x0036, "bn_six"),
+    (0x0037, "bn_seven"),
+    (0x0038, "bn_eight"),
+    (0x0039, "bn_nine"),
+]
+
 # Consonants that can form pre-base `half` forms (all consonants except ৎ; plus ক্ষ & জ্ঞ)
 HALF_CONSONANTS: list[str] = [
     "bn_ka", "bn_kha", "bn_ga", "bn_gha", "bn_nga",
@@ -768,9 +782,10 @@ def rebuild_cmap_table(font: TTFont, cp_to_gname: dict[int, str]) -> None:
     font["cmap"] = cmap_table
 
 
-def compile_style(style_key: str) -> Path:
+def compile_style(style_key: str, *, ban_variant: bool = False) -> Path:
     src_file = ROOT / CFG["source_fonts"][style_key]
-    family = CFG["target_family_name"]
+    family = CFG["ban_family_name"] if ban_variant else CFG["target_family_name"]
+    file_prefix = family.replace(" ", "")
     version = CFG["version"]
     meta = STYLE_META[style_key]
 
@@ -874,6 +889,11 @@ def compile_style(style_key: str) -> Path:
     cp_to_gname.setdefault(0x09F0, "bn_ra")
     cp_to_gname.setdefault(0x09F1, "bn_ra")
 
+    # BAN variant (NikoshBAN-style): map ASCII 0-9 (Numpad / T9) to Bengali digits ০-৯
+    if ban_variant:
+        for ascii_cp, bn_digit_glyph in ASCII_TO_BN_DIGITS:
+            cp_to_gname[ascii_cp] = bn_digit_glyph
+
     font.setGlyphOrder(new_order)
     font["maxp"].numGlyphs = len(new_order)
 
@@ -916,22 +936,30 @@ def compile_style(style_key: str) -> Path:
     fea_code = build_feature_code(font)
     fea_dir = ROOT / CFG["paths"]["fea_dir"]
     fea_dir.mkdir(parents=True, exist_ok=True)
-    fea_path = fea_dir / f"{family}-{style_key}.fea"
-    fea_path.write_text(fea_code, encoding="utf-8")
+    base_prefix = CFG["target_family_name"].replace(" ", "")
+    fea_path = fea_dir / f"{base_prefix}-{style_key}.fea"
+    if not ban_variant or not fea_path.exists():
+        fea_path.write_text(fea_code, encoding="utf-8")
 
     addOpenTypeFeaturesFromString(font, fea_code, filename=str(fea_path))
 
     dist_dir = ROOT / CFG["paths"]["dist_dir"]
     dist_dir.mkdir(parents=True, exist_ok=True)
-    out_ttf = dist_dir / f"{family}-{meta['ps_suffix']}.ttf"
+    out_ttf = dist_dir / f"{file_prefix}-{meta['ps_suffix']}.ttf"
     font.save(out_ttf)
     return out_ttf
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Compile SutonnyPro Unicode OpenType TTF fonts.")
+    parser = argparse.ArgumentParser(description="Compile SutonnyPro and SutonnyPro BAN Unicode OpenType TTF fonts.")
     parser.add_argument("--all", action="store_true", help="Compile all 4 styles (Regular, Bold, Italic, BoldItalic)")
     parser.add_argument("--styles", nargs="+", choices=list(STYLE_META.keys()), help="Specific styles to compile")
+    parser.add_argument(
+        "--variant",
+        choices=["standard", "ban", "both"],
+        default="both",
+        help="Which font family variant(s) to compile (default: both)",
+    )
     args = parser.parse_args()
 
     if args.all:
@@ -941,14 +969,21 @@ def main() -> None:
     else:
         styles = ["Regular"]
 
-    for style in styles:
-        out = compile_style(style)
-        tt = TTFont(out)
-        print(
-            f"[BUILT] {out.name:28s} | glyphs={len(tt.getGlyphOrder()):3d} | "
-            f"cmap={len(tt.getBestCmap() or {}):3d} | size={out.stat().st_size:,} B | "
-            f"tables={sorted(tt.keys())}"
-        )
+    variants = (
+        [False, True]
+        if args.variant == "both"
+        else ([True] if args.variant == "ban" else [False])
+    )
+
+    for is_ban in variants:
+        for style in styles:
+            out = compile_style(style, ban_variant=is_ban)
+            tt = TTFont(out)
+            print(
+                f"[BUILT] {out.name:30s} | glyphs={len(tt.getGlyphOrder()):3d} | "
+                f"cmap={len(tt.getBestCmap() or {}):3d} | size={out.stat().st_size:,} B | "
+                f"tables={sorted(tt.keys())}"
+            )
 
 
 if __name__ == "__main__":

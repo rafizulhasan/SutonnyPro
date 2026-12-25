@@ -22,26 +22,34 @@ if ($word) {
 Write-Host "Stopping FontCache service..." -ForegroundColor Cyan
 Stop-Service -Name "FontCache" -Force -ErrorAction SilentlyContinue
 
-# 3. Remove duplicate per-user (HKCU) SutonnyPro entries & files so only one clean copy exists
-Write-Host "Cleaning duplicate per-user SutonnyPro copies..." -ForegroundColor Cyan
+# 3. Remove duplicate per-user (HKCU) SutonnyPro & SutonnyPro BAN entries & files
+Write-Host "Cleaning duplicate per-user SutonnyPro / SutonnyPro BAN copies..." -ForegroundColor Cyan
 $regNames = @(
     "SutonnyPro (TrueType)",
     "SutonnyPro Bold (TrueType)",
     "SutonnyPro Italic (TrueType)",
-    "SutonnyPro Bold Italic (TrueType)"
+    "SutonnyPro Bold Italic (TrueType)",
+    "SutonnyPro BAN (TrueType)",
+    "SutonnyPro BAN Bold (TrueType)",
+    "SutonnyPro BAN Italic (TrueType)",
+    "SutonnyPro BAN Bold Italic (TrueType)"
 )
 foreach ($rn in $regNames) {
     Remove-ItemProperty -Path $hkcuPath -Name $rn -ErrorAction SilentlyContinue
 }
 Get-ChildItem -Path $userFonts -Filter "*SutonnyPro*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
-# 4. Copy latest v1.220 TTFs into C:\Windows\Fonts and register in HKLM
-Write-Host "Installing latest SutonnyPro into C:\Windows\Fonts..." -ForegroundColor Cyan
-$fontMap = @{
-    "SutonnyPro (TrueType)"             = "SutonnyPro-Regular.ttf"
-    "SutonnyPro Bold (TrueType)"        = "SutonnyPro-Bold.ttf"
-    "SutonnyPro Italic (TrueType)"      = "SutonnyPro-Italic.ttf"
-    "SutonnyPro Bold Italic (TrueType)" = "SutonnyPro-BoldItalic.ttf"
+# 4. Copy latest v1.300 TTFs (SutonnyPro + SutonnyPro BAN) into C:\Windows\Fonts and register in HKLM
+Write-Host "Installing latest SutonnyPro & SutonnyPro BAN (v1.300) into C:\Windows\Fonts..." -ForegroundColor Cyan
+$fontMap = [ordered]@{
+    "SutonnyPro (TrueType)"                 = "SutonnyPro-Regular.ttf"
+    "SutonnyPro Bold (TrueType)"            = "SutonnyPro-Bold.ttf"
+    "SutonnyPro Italic (TrueType)"          = "SutonnyPro-Italic.ttf"
+    "SutonnyPro Bold Italic (TrueType)"     = "SutonnyPro-BoldItalic.ttf"
+    "SutonnyPro BAN (TrueType)"             = "SutonnyProBAN-Regular.ttf"
+    "SutonnyPro BAN Bold (TrueType)"        = "SutonnyProBAN-Bold.ttf"
+    "SutonnyPro BAN Italic (TrueType)"      = "SutonnyProBAN-Italic.ttf"
+    "SutonnyPro BAN Bold Italic (TrueType)" = "SutonnyProBAN-BoldItalic.ttf"
 }
 foreach ($kv in $fontMap.GetEnumerator()) {
     $src = Join-Path $distDir $kv.Value
@@ -71,6 +79,6 @@ foreach ($file in $fontMap.Values) {
 $res = [IntPtr]::Zero
 [void][FontBroadcast]::SendMessageTimeout([IntPtr]0xFFFF, 0x001D, [IntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$res)
 
-Write-Host "`nDONE! SutonnyPro v1.220 is cleanly installed system-wide (0 duplicates)." -ForegroundColor Green
-Write-Host "You can now open MS Word and test @টেস্ট." -ForegroundColor Green
+Write-Host "`nDONE! SutonnyPro & SutonnyPro BAN v1.300 (8 files) cleanly installed system-wide (0 duplicates)." -ForegroundColor Green
+Write-Host "You can now open MS Word — use 'SutonnyPro' (standard) or 'SutonnyPro BAN' (Numpad 0-9 -> ০-৯)." -ForegroundColor Green
 Read-Host "Press Enter to close"
